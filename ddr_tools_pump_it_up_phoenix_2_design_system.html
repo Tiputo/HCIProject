@@ -1,0 +1,2976 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DDR Tools – Pump It Up Phoenix 2</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN SYSTEM & TOKENS (@blueprintjs/core Dark & Light Architecture)
+       ========================================================================= */
+    :root {
+      /* Typography Tokens */
+      --font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", "blueprint-icons-16", sans-serif;
+      --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+      --font-size-xs: 11px;
+      --font-size-sm: 12px;
+      --font-size-md: 14px;
+      --font-size-lg: 16px;
+      --font-size-xl: 18px;
+
+      --font-weight-regular: 400;
+      --font-weight-medium: 500;
+      --font-weight-semibold: 600;
+      --font-weight-bold: 700;
+
+      --line-height-tight: 1.25;
+      --line-height-base: 1.45;
+
+      /* Spacing Scale Tokens */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+
+      /* Radii & Border Tokens */
+      --radius-sm: 3px;
+      --radius-md: 4px;
+      --radius-pill: 9999px;
+      --border-width: 1px;
+
+      /* Layout & Z-Index Tokens */
+      --navbar-height: 46px;
+      --drawer-width: 380px;
+      --left-drawer-width: 300px;
+      --container-max: 1440px;
+      --z-base: 1;
+      --z-navbar: 30;
+      --z-backdrop: 40;
+      --z-drawer: 50;
+      --z-modal: 60;
+      --z-toast: 70;
+
+      /* Semantic Difficulty Colors (Pump It Up Phoenix 2) */
+      --diff-single-bg: #db3737;
+      --diff-single-border: #f55656;
+      --diff-double-bg: #15b371;
+      --diff-double-border: #3dcc91;
+      --diff-coop-bg: #d99e0b;
+      --diff-coop-border: #f2b824;
+      --diff-text: #ffffff;
+
+      /* Tournament State Colors */
+      --state-protect-bg: #15b371;
+      --state-veto-bg: #db3737;
+      --state-veto-subtle: rgba(219, 55, 55, 0.18);
+      --state-pocket-bg: #2d72d2;
+      --state-winner-bg: #d99e0b;
+    }
+
+    /* Blueprint.js Dark Theme Tokens */
+    :root[data-theme="dark"] {
+      --bg-canvas: #222222;
+      --bg-navbar: #2f343c;
+      --bg-surface: #252a31;
+      --bg-elevated: #383e47;
+      --bg-input: #1c2127;
+      --bg-hover: #404854;
+      --bg-active: #4c5460;
+      --bg-backdrop: rgba(17, 20, 24, 0.72);
+
+      --border-subtle: #383e47;
+      --border-strong: #4c5460;
+      --border-focus: #4c90f0;
+
+      --text-primary: #f6f7f9;
+      --text-secondary: #abb3bf;
+      --text-muted: #8f99a8;
+
+      --intent-primary: #2d72d2;
+      --intent-primary-hover: #215db0;
+      --intent-primary-active: #184a90;
+      --intent-primary-callout: rgba(45, 114, 210, 0.18);
+      --intent-primary-callout-border: rgba(76, 144, 240, 0.25);
+      --intent-primary-link: #68a6f8;
+      --intent-success: #238551;
+      --intent-warning: #c87619;
+      --intent-danger: #cd4246;
+
+      --shadow-elevation-1: 0 1px 0 rgba(17, 20, 24, 0.6);
+      --shadow-elevation-2: 0 0 0 1px rgba(17, 20, 24, 0.4), 0 2px 6px rgba(17, 20, 24, 0.45);
+      --shadow-elevation-3: 0 0 0 1px rgba(17, 20, 24, 0.5), 0 8px 24px rgba(17, 20, 24, 0.65);
+    }
+
+    /* Blueprint.js Light Theme Tokens */
+    :root[data-theme="light"] {
+      --bg-canvas: #f6f7f9;
+      --bg-navbar: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-elevated: #edeff2;
+      --bg-input: #ffffff;
+      --bg-hover: #e5e8eb;
+      --bg-active: #dce0e5;
+      --bg-backdrop: rgba(17, 20, 24, 0.45);
+
+      --border-subtle: #d3d8de;
+      --border-strong: #abb3bf;
+      --border-focus: #2d72d2;
+
+      --text-primary: #1c2127;
+      --text-secondary: #5f6b7c;
+      --text-muted: #738091;
+
+      --intent-primary: #2d72d2;
+      --intent-primary-hover: #215db0;
+      --intent-primary-active: #184a90;
+      --intent-primary-callout: rgba(45, 114, 210, 0.1);
+      --intent-primary-callout-border: rgba(45, 114, 210, 0.25);
+      --intent-primary-link: #215db0;
+      --intent-success: #238551;
+      --intent-warning: #c87619;
+      --intent-danger: #cd4246;
+
+      --shadow-elevation-1: 0 1px 0 rgba(17, 20, 24, 0.12);
+      --shadow-elevation-2: 0 0 0 1px rgba(17, 20, 24, 0.12), 0 2px 6px rgba(17, 20, 24, 0.14);
+      --shadow-elevation-3: 0 0 0 1px rgba(17, 20, 24, 0.15), 0 8px 24px rgba(17, 20, 24, 0.24);
+    }
+
+    /* =========================================================================
+       2. GLOBAL RESET & UTILITY CLASSES
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-family-sans);
+      font-size: var(--font-size-md);
+      line-height: var(--line-height-base);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .mono {
+      font-family: var(--font-family-mono);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .action-icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       3. BLUEPRINT.JS CORE UI COMPONENTS
+       ========================================================================= */
+    .bp-navbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-navbar);
+      height: var(--navbar-height);
+      padding: 0 var(--space-3);
+      background-color: var(--bg-navbar);
+      border-bottom: var(--border-width) solid var(--border-subtle);
+      box-shadow: var(--shadow-elevation-1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .bp-navbar-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .bp-navbar-divider {
+      width: 1px;
+      height: 20px;
+      background-color: var(--border-strong);
+      margin: 0 var(--space-1);
+    }
+
+    .bp-button {
+      height: 30px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-sm);
+      border: var(--border-width) solid var(--border-strong);
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: var(--font-size-md);
+      font-weight: var(--font-weight-semibold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .bp-button:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+    }
+
+    .bp-button:active:not(:disabled) {
+      background-color: var(--bg-active);
+    }
+
+    .bp-button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .bp-button-small {
+      height: 24px;
+      padding: 0 var(--space-2);
+      font-size: var(--font-size-xs);
+    }
+
+    .bp-button-large {
+      height: 36px;
+      padding: 0 var(--space-4);
+      font-size: var(--font-size-md);
+    }
+
+    .bp-button-icon-only {
+      width: 30px;
+      padding: 0;
+    }
+
+    .bp-button-minimal {
+      background-color: transparent;
+      border-color: transparent;
+    }
+
+    .bp-button-minimal:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+    }
+
+    .bp-intent-primary {
+      background-color: var(--intent-primary);
+      border-color: var(--intent-primary-active);
+      color: #ffffff;
+    }
+
+    .bp-intent-primary:hover:not(:disabled) {
+      background-color: var(--intent-primary-hover);
+    }
+
+    .bp-intent-primary:active:not(:disabled) {
+      background-color: var(--intent-primary-active);
+    }
+
+    .bp-button-group {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .bp-button-group .bp-button {
+      border-radius: 0;
+    }
+
+    .bp-button-group .bp-button:first-child {
+      border-top-left-radius: var(--radius-sm);
+      border-bottom-left-radius: var(--radius-sm);
+    }
+
+    .bp-button-group .bp-button:last-child {
+      border-top-right-radius: var(--radius-sm);
+      border-bottom-right-radius: var(--radius-sm);
+      border-left-width: 0;
+    }
+
+    .bp-select,
+    .bp-input {
+      height: 30px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-sm);
+      border: var(--border-width) solid var(--border-strong);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-size: var(--font-size-md);
+    }
+
+    .bp-select {
+      padding-right: var(--space-6);
+      cursor: pointer;
+    }
+
+    .bp-select:focus,
+    .bp-input:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px rgba(76, 144, 240, 0.3);
+    }
+
+    .bp-input-full {
+      width: 100%;
+    }
+
+    .bp-numeric-group {
+      display: grid;
+      grid-template-columns: 32px 1fr 32px;
+      align-items: center;
+    }
+
+    .bp-numeric-group .bp-input {
+      border-radius: 0;
+      border-left-width: 0;
+      border-right-width: 0;
+      text-align: center;
+    }
+
+    .bp-numeric-group .bp-button:first-child {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .bp-numeric-group .bp-button:last-child {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    .bp-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--font-size-sm);
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .bp-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .bp-switch-indicator {
+      position: relative;
+      width: 28px;
+      height: 16px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-elevated);
+      border: var(--border-width) solid var(--border-strong);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .bp-switch-indicator::after {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 1px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: var(--text-secondary);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .bp-switch input:checked + .bp-switch-indicator {
+      background-color: var(--intent-primary);
+      border-color: var(--intent-primary);
+    }
+
+    .bp-switch input:checked + .bp-switch-indicator::after {
+      transform: translateX(12px);
+      background-color: #ffffff;
+    }
+
+    .diff-toggle-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-2);
+    }
+
+    .diff-toggle-btn {
+      height: 30px;
+      padding: 0 var(--space-2);
+      border-radius: var(--radius-sm);
+      border: var(--border-width) solid var(--border-strong);
+      background-color: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-bold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+      cursor: pointer;
+    }
+
+    .diff-toggle-btn[data-active="true"] {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-focus);
+      color: var(--text-primary);
+    }
+
+    .diff-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .diff-dot[data-diff="single"] { background-color: var(--diff-single-bg); }
+    .diff-dot[data-diff="double"] { background-color: var(--diff-double-bg); }
+    .diff-dot[data-diff="coop"] { background-color: var(--diff-coop-bg); }
+
+    .bp-progress {
+      width: 100%;
+      height: 5px;
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-elevated);
+      overflow: hidden;
+    }
+
+    .bp-progress::-webkit-progress-bar {
+      background-color: var(--bg-elevated);
+    }
+
+    .bp-progress::-webkit-progress-value {
+      background-color: var(--intent-primary);
+    }
+
+    .bp-progress::-moz-progress-bar {
+      background-color: var(--intent-primary);
+    }
+
+    /* =========================================================================
+       4. NON-IDEAL EMPTY STATE (Exact ddr.tools Initial Screen)
+       ========================================================================= */
+    .workspace {
+      width: 100%;
+      padding: var(--space-5);
+    }
+
+    .non-ideal-wrapper {
+      min-height: calc(100vh - var(--navbar-height) - 48px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bp-non-ideal-state {
+      max-width: 440px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .ddr-tools-logo-svg {
+      width: 84px;
+      height: 84px;
+      margin-bottom: var(--space-1);
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+    }
+
+    .non-ideal-title {
+      font-size: var(--font-size-xl);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-primary);
+      line-height: var(--line-height-tight);
+    }
+
+    .non-ideal-desc {
+      font-size: var(--font-size-md);
+      color: var(--text-secondary);
+      line-height: var(--line-height-base);
+    }
+
+    .bp-callout-primary {
+      margin-top: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-sm);
+      background-color: var(--intent-primary-callout);
+      border: var(--border-width) solid var(--intent-primary-callout-border);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      text-align: left;
+      font-size: var(--font-size-sm);
+      color: var(--text-primary);
+      line-height: var(--line-height-base);
+    }
+
+    .callout-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--intent-primary-link);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .callout-link {
+      color: var(--intent-primary-link);
+      text-decoration: underline;
+    }
+
+    .callout-link:hover {
+      color: var(--text-primary);
+    }
+
+    /* Simple Wireframe 1 Card inside Non-Ideal State */
+    .wf1-panel {
+      width: 100%;
+      margin-top: var(--space-1);
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--bg-surface);
+      border: var(--border-width) solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-elevation-1);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      text-align: left;
+    }
+
+    .wf1-presets-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+    }
+
+    .wf1-controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: var(--space-2);
+      align-items: end;
+    }
+
+    .wf1-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .wf1-field-label {
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-secondary);
+    }
+
+    .wf1-mini-range {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    .wf1-pool-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      background-color: var(--bg-input);
+      border: var(--border-width) solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+    }
+
+    .wf1-pool-bar[data-empty="true"] {
+      border-color: var(--intent-danger);
+      background-color: var(--state-veto-subtle);
+      color: var(--text-primary);
+    }
+
+    .wf1-pool-count {
+      font-weight: var(--font-weight-bold);
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       5. ELIGIBLE CHARTS VIEW & DRAWN SETS STACK
+       ========================================================================= */
+    .section-container {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .section-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--bg-surface);
+      border: var(--border-width) solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .section-heading {
+      font-size: var(--font-size-md);
+      font-weight: var(--font-weight-bold);
+      color: var(--text-primary);
+    }
+
+    .section-subtext {
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+    }
+
+    .sets-stack {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+
+    .drawn-set-card {
+      background-color: var(--bg-surface);
+      border: var(--border-width) solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-elevation-2);
+      overflow: hidden;
+    }
+
+    .drawn-set-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-4);
+      background-color: var(--bg-navbar);
+      border-bottom: var(--border-width) solid var(--border-subtle);
+    }
+
+    .drawn-set-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+    }
+
+    .drawn-set-title {
+      font-weight: var(--font-weight-bold);
+      color: var(--text-primary);
+      font-size: var(--font-size-sm);
+    }
+
+    .drawn-set-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .player-switcher {
+      display: inline-flex;
+      background-color: var(--bg-input);
+      border: var(--border-width) solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .player-pill-btn {
+      height: 22px;
+      padding: 0 var(--space-2);
+      border: none;
+      border-radius: 2px;
+      background: transparent;
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-bold);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .player-pill-btn[data-active="true"][data-player="1"] {
+      background-color: var(--intent-primary);
+      color: #ffffff;
+    }
+
+    .player-pill-btn[data-active="true"][data-player="2"] {
+      background-color: var(--intent-warning);
+      color: #ffffff;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: var(--space-4);
+      padding: var(--space-4);
+    }
+
+    .eligible-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: var(--space-3);
+    }
+
+    /* =========================================================================
+       6. SONG CARD & PUMP IT UP PHOENIX JACKET COMPONENT
+       ========================================================================= */
+    .song-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-input);
+      border: var(--border-width) solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .song-card[data-state="protect"] {
+      border-color: var(--state-protect-bg);
+      box-shadow: 0 0 0 2px var(--state-protect-bg);
+    }
+
+    .song-card[data-state="veto"] {
+      border-color: var(--state-veto-bg);
+      opacity: 0.6;
+    }
+
+    .song-card[data-state="pocket"] {
+      border-color: var(--state-pocket-bg);
+      box-shadow: 0 0 0 2px var(--state-pocket-bg);
+    }
+
+    .song-card[data-state="winner"] {
+      border-color: var(--state-winner-bg);
+      box-shadow: 0 0 0 2px var(--state-winner-bg);
+    }
+
+    .jacket-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background-color: #16181c;
+      overflow: hidden;
+    }
+
+    .jacket-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .jacket-art-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .piu-level-badge {
+      position: absolute;
+      bottom: var(--space-2);
+      right: var(--space-2);
+      min-width: 44px;
+      height: 44px;
+      padding: 0 var(--space-2);
+      border-radius: var(--radius-pill);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--diff-text);
+      font-weight: var(--font-weight-bold);
+      line-height: 1;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+    }
+
+    .piu-level-badge[data-diff="single"] {
+      background-color: var(--diff-single-bg);
+    }
+
+    .piu-level-badge[data-diff="double"] {
+      background-color: var(--diff-double-bg);
+    }
+
+    .piu-level-badge[data-diff="coop"] {
+      background-color: var(--diff-coop-bg);
+      color: #111418;
+    }
+
+    .piu-level-prefix {
+      font-size: 9px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .piu-level-num {
+      font-size: 16px;
+      margin-top: 1px;
+    }
+
+    .card-state-banner {
+      position: absolute;
+      top: var(--space-2);
+      left: var(--space-2);
+      right: var(--space-2);
+      padding: 3px var(--space-2);
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-bold);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-state-banner[data-state="protect"] { background-color: var(--state-protect-bg); }
+    .card-state-banner[data-state="veto"] { background-color: var(--state-veto-bg); }
+    .card-state-banner[data-state="pocket"] { background-color: var(--state-pocket-bg); }
+    .card-state-banner[data-state="winner"] { background-color: var(--state-winner-bg); color: #111418; }
+
+    .song-card-body {
+      padding: var(--space-3);
+      background-color: var(--bg-surface);
+      border-top: var(--border-width) solid var(--border-subtle);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .song-title {
+      font-size: var(--font-size-md);
+      font-weight: var(--font-weight-bold);
+      color: var(--text-primary);
+      line-height: var(--line-height-tight);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .song-card[data-state="veto"] .song-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .song-subtitle {
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .song-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding-top: var(--space-2);
+      border-top: var(--border-width) solid var(--border-subtle);
+      font-size: var(--font-size-xs);
+      color: var(--text-muted);
+    }
+
+    .folder-tag {
+      padding: 1px 5px;
+      border-radius: 2px;
+      background-color: var(--bg-elevated);
+      border: var(--border-width) solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 10px;
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .song-card-actions {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background-color: var(--bg-navbar);
+      border-top: var(--border-width) solid var(--border-subtle);
+    }
+
+    .card-action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 2px;
+      background: transparent;
+      border: none;
+      border-right: var(--border-width) solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 10px;
+      font-weight: var(--font-weight-semibold);
+      cursor: pointer;
+    }
+
+    .card-action-btn:last-child {
+      border-right: none;
+    }
+
+    .card-action-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .card-action-btn[data-active="true"][data-action="protect"] {
+      background-color: var(--state-protect-bg);
+      color: #ffffff;
+    }
+
+    .card-action-btn[data-active="true"][data-action="veto"] {
+      background-color: var(--state-veto-bg);
+      color: #ffffff;
+    }
+
+    .card-action-btn[data-active="true"][data-action="pocket"] {
+      background-color: var(--state-pocket-bg);
+      color: #ffffff;
+    }
+
+    .card-action-btn[data-active="true"][data-action="winner"] {
+      background-color: var(--state-winner-bg);
+      color: #111418;
+    }
+
+    /* =========================================================================
+       7. LEFT & RIGHT DRAWERS
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-backdrop);
+      background-color: var(--bg-backdrop);
+    }
+
+    .bp-drawer-right {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: var(--z-drawer);
+      width: 100%;
+      max-width: var(--drawer-width);
+      background-color: var(--bg-surface);
+      border-left: var(--border-width) solid var(--border-subtle);
+      box-shadow: var(--shadow-elevation-3);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bp-drawer-left {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: var(--z-drawer);
+      width: 100%;
+      max-width: var(--left-drawer-width);
+      background-color: var(--bg-surface);
+      border-right: var(--border-width) solid var(--border-subtle);
+      box-shadow: var(--shadow-elevation-3);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-header {
+      height: var(--navbar-height);
+      padding: 0 var(--space-4);
+      background-color: var(--bg-navbar);
+      border-bottom: var(--border-width) solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .drawer-title {
+      font-size: var(--font-size-md);
+      font-weight: var(--font-weight-bold);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .drawer-footer {
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--bg-navbar);
+      border-top: var(--border-width) solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      flex-shrink: 0;
+    }
+
+    .bp-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .bp-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-md);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .bp-menu-item:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .bp-menu-divider {
+      height: 1px;
+      background-color: var(--border-subtle);
+      margin: var(--space-2) 0;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .form-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .form-label {
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-bold);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .version-badge {
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-secondary);
+      background-color: var(--bg-elevated);
+      border: var(--border-width) solid var(--border-subtle);
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .weights-box {
+      background-color: var(--bg-input);
+      border: var(--border-width) solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .weight-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .weight-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--font-size-xs);
+    }
+
+    .weight-slider {
+      width: 100%;
+      accent-color: var(--intent-primary);
+      cursor: pointer;
+    }
+
+    .callout-box {
+      padding: var(--space-3);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-elevated);
+      border-left: 3px solid var(--intent-primary);
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+    }
+
+    .callout-box[data-intent="danger"] {
+      border-left-color: var(--intent-danger);
+      background-color: var(--state-veto-subtle);
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       8. DIALOGS / MODALS & DESIGN SYSTEM SPECIMENS
+       ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-modal);
+      background-color: var(--bg-backdrop);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+    }
+
+    .bp-dialog {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      background-color: var(--bg-surface);
+      border: var(--border-width) solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-elevation-3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .bp-dialog-wide {
+      max-width: 920px;
+    }
+
+    .dialog-header {
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--bg-navbar);
+      border-bottom: var(--border-width) solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .dialog-title {
+      font-size: var(--font-size-md);
+      font-weight: var(--font-weight-bold);
+    }
+
+    .dialog-body {
+      padding: var(--space-4);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .dialog-footer {
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--bg-navbar);
+      border-top: var(--border-width) solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-2);
+    }
+
+    .pocket-results {
+      border: var(--border-width) solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      max-height: 320px;
+      overflow-y: auto;
+      background-color: var(--bg-input);
+    }
+
+    .pocket-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      border-bottom: var(--border-width) solid var(--border-subtle);
+    }
+
+    .pocket-item:last-child {
+      border-bottom: none;
+    }
+
+    .pocket-item:hover {
+      background-color: var(--bg-elevated);
+    }
+
+    .pocket-item-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    .pocket-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: var(--border-width) solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .pocket-chart-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1);
+      justify-content: flex-end;
+    }
+
+    .chart-pick-btn {
+      height: 24px;
+      padding: 0 var(--space-2);
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-bold);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .chart-pick-btn[data-diff="single"] { background-color: var(--diff-single-bg); }
+    .chart-pick-btn[data-diff="double"] { background-color: var(--diff-double-bg); }
+    .chart-pick-btn[data-diff="coop"] { background-color: var(--diff-coop-bg); color: #111418; }
+
+    .intent-danger-btn {
+      background-color: var(--intent-danger);
+      border-color: var(--intent-danger);
+      color: #ffffff;
+    }
+
+    .intent-danger-btn:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .bp-toast {
+      position: fixed;
+      bottom: var(--space-4);
+      right: var(--space-4);
+      z-index: var(--z-toast);
+      padding: var(--space-2) var(--space-4);
+      background-color: var(--bg-navbar);
+      border: var(--border-width) solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-elevation-3);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 640px) {
+      .hide-mobile {
+        display: none;
+      }
+      .cards-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       1. BLUEPRINT NAVBAR
+       ======================================================================= -->
+  <header class="bp-navbar">
+    <div class="bp-navbar-group">
+      <button type="button" id="btnOpenLeftMenu" class="bp-button bp-button-icon-only" title="Menu" aria-label="Open Navigation Menu">
+        <svg class="action-icon" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M2 3.75A.75.75 0 0 1 2.75 3h10.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 3.75zm0 4A.75.75 0 0 1 2.75 7h10.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 7.75zm0 4a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75z"/>
+        </svg>
+      </button>
+
+      <div class="bp-navbar-divider"></div>
+
+      <select id="gameSelect" class="bp-select" aria-label="Select Game">
+        <option value="pump-phoenix_2" selected>Pump It Up Phoenix 2</option>
+        <option value="pump-phoenix_1">Pump It Up Phoenix</option>
+        <option value="ddr-world">DDR WORLD</option>
+        <option value="ddr-a3">DDR A3</option>
+        <option value="smx">StepManiaX</option>
+      </select>
+    </div>
+
+    <div class="bp-navbar-group">
+      <label class="bp-switch bp-switch-reverse hide-mobile" title="Show all charts matching current filter">
+        <input type="checkbox" id="chkShowEligible">
+        <span class="bp-switch-indicator"></span>
+        <span>Show eligible charts</span>
+      </label>
+
+      <div class="bp-button-group">
+        <button type="button" id="btnNavbarDraw" class="bp-button bp-intent-primary">
+          <svg class="action-icon" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8.5 1.5L14 4.75v1.5L8.5 9.5 3 6.25v-1.5L8.5 1.5zm0 1.45L4.85 5.1 8.5 7.25l3.65-2.15L8.5 2.95zM3 8.15l5.5 3.25 5.5-3.25v1.5L8.5 12.9 3 9.65v-1.5zm0 3.2l5.5 3.25 5.5-3.25v1.5L8.5 16.1 3 12.85v-1.5z"/>
+          </svg>
+          <span>Draw!</span>
+        </button>
+        <button type="button" id="btnOpenSettings" class="bp-button bp-button-icon-only" title="Draw Settings" aria-label="Open Draw Settings">
+          <svg class="action-icon" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872l-.1-.34zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.858z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       2. MAIN WORKSPACE (Non-Ideal Empty State -> Eligible Charts -> Drawn Sets)
+       ======================================================================= -->
+  <main class="workspace">
+
+    <!-- Exact Blueprint Non-Ideal Empty State -->
+    <section id="emptyStateView" class="non-ideal-wrapper">
+      <div class="bp-non-ideal-state">
+        <svg class="ddr-tools-logo-svg" viewBox="0 0 96 96" fill="none">
+          <g transform="rotate(-11 48 52)">
+            <rect x="24" y="16" width="44" height="60" rx="5" fill="#9b51e0" stroke="#141414" stroke-width="2.5"/>
+          </g>
+          <g transform="rotate(11 48 52)">
+            <rect x="28" y="16" width="44" height="60" rx="5" fill="#27ae60" stroke="#141414" stroke-width="2.5"/>
+          </g>
+          <rect x="26" y="16" width="44" height="60" rx="5" fill="#2d9cdb" stroke="#141414" stroke-width="2.5"/>
+          <rect x="29" y="19" width="38" height="54" rx="3" stroke="#56ccf2" stroke-width="1.5"/>
+          <path d="M48 31L61 44H53.5V59H42.5V44H35L48 31Z" fill="#ffffff" stroke="#141414" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+
+        <h1 class="non-ideal-title">DDR Tools</h1>
+        <p class="non-ideal-desc">
+          Configure your quick filters below or click <strong>Draw!</strong> to generate a random chart set.
+        </p>
+
+        <!-- Wireframe 1: Simple Visible Setup & Pool Status -->
+        <div class="wf1-panel" aria-label="Quick Draw Setup">
+          <div class="wf1-presets-row">
+            <button type="button" id="btnWfPresetQuick" class="bp-button bp-button-small">
+              ⚡ Quick Play (3 · S15–18)
+            </button>
+            <button type="button" id="btnWfPresetTourney" class="bp-button bp-button-small">
+              🏆 Tournament (5 · S18–21)
+            </button>
+          </div>
+
+          <div class="wf1-controls-row">
+            <div class="wf1-field">
+              <label class="wf1-field-label" for="selectWfDiff">Style</label>
+              <select id="selectWfDiff" class="bp-select bp-input-full">
+                <option value="single" selected>Single (S)</option>
+                <option value="double">Double (D)</option>
+                <option value="coop">Co-op</option>
+              </select>
+            </div>
+
+            <div class="wf1-field">
+              <span class="wf1-field-label">Level Range</span>
+              <div class="wf1-mini-range">
+                <input type="number" id="inputWfMinLv" class="bp-input bp-input-full" value="18" min="1" max="28" aria-label="Min Level">
+                <span>–</span>
+                <input type="number" id="inputWfMaxLv" class="bp-input bp-input-full" value="21" min="1" max="28" aria-label="Max Level">
+              </div>
+            </div>
+
+            <div class="wf1-field">
+              <label class="wf1-field-label" for="inputWfCount">Charts</label>
+              <input type="number" id="inputWfCount" class="bp-input bp-input-full" value="5" min="1" max="9">
+            </div>
+          </div>
+
+          <div id="wfPoolBar" class="wf1-pool-bar" data-empty="false">
+            <span>Matching pool: <strong id="wfPoolCountText" class="wf1-pool-count">28 charts</strong></span>
+            <button type="button" id="btnWfAdvanced" class="bp-button bp-button-small bp-button-minimal">
+              ⚙ Weights &amp; Filters
+            </button>
+          </div>
+        </div>
+
+        <div class="bp-callout-primary">
+          <svg class="callout-icon" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm5.93 7h-2.01a12.5 12.5 0 0 0-1.38-4.74A6.52 6.52 0 0 1 13.93 7zM8 1.5c.83 1.2 1.48 2.82 1.77 5.5H6.23C6.52 4.32 7.17 2.7 8 1.5zM2.07 9h2.01c.22 1.8.71 3.45 1.38 4.74A6.52 6.52 0 0 1 2.07 9zm2.01-2H2.07a6.52 6.52 0 0 1 3.39-4.74A12.5 12.5 0 0 0 4.08 7zM8 14.5c-.83-1.2-1.48-2.82-1.77-5.5h3.54c-.29 2.68-.94 4.3-1.77 5.5zm2.54-.76c.67-1.29 1.16-2.94 1.38-4.74h2.01a6.52 6.52 0 0 1-3.39 4.74z"/>
+          </svg>
+          <div>
+            Running a tournament or live stream? Get robust networking and tournament features at
+            <a href="#sync" id="linkOpenSyncModal" class="callout-link">next.ddr.tools</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Eligible Charts Pool View -->
+    <section id="eligibleChartsSection" class="section-container hidden">
+      <div class="section-header-bar">
+        <div>
+          <div class="section-heading">Eligible Charts Pool</div>
+          <div id="eligibleSummaryText" class="section-subtext">Showing all charts matching current filter</div>
+        </div>
+        <button type="button" id="btnCloseEligibleView" class="bp-button bp-button-small">Hide eligible charts</button>
+      </div>
+      <div id="eligibleChartsGrid" class="eligible-grid"></div>
+    </section>
+
+    <!-- Drawn Sets Container -->
+    <section id="drawnSetsContainer" class="sets-stack hidden" aria-live="polite"></section>
+
+  </main>
+
+  <!-- =======================================================================
+       3. LEFT NAVIGATION DRAWER (≡ Menu)
+       ======================================================================= -->
+  <div id="leftDrawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="leftMenuDrawer" class="bp-drawer-left hidden" aria-label="Main Menu">
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <span>DDR Tools</span>
+      </div>
+      <button type="button" id="btnCloseLeftMenu" class="bp-button bp-button-minimal bp-button-icon-only" aria-label="Close Menu">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <ul class="bp-menu">
+        <li>
+          <button type="button" id="menuItemResetHome" class="bp-menu-item">
+            <span>Start Screen (Clear Sets)</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" id="menuItemDrawSettings" class="bp-menu-item">
+            <span>Draw Configuration</span>
+            <span class="version-badge mono">S</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" id="menuItemSyncRoom" class="bp-menu-item">
+            <span>Sync / Tournament Room</span>
+          </button>
+        </li>
+        <li class="bp-menu-divider"></li>
+        <li>
+          <button type="button" id="menuItemToggleTheme" class="bp-menu-item">
+            <span>Appearance Theme</span>
+            <span id="themeBadgeLabel" class="version-badge">Dark</span>
+          </button>
+        </li>
+        <li class="bp-menu-divider"></li>
+        <li>
+          <button type="button" id="menuItemHelp" class="bp-menu-item">
+            <span>About &amp; Shortcuts</span>
+            <span class="version-badge mono">?</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- =======================================================================
+       4. RIGHT CONFIGURATION DRAWER (Gear ⚙)
+       ======================================================================= -->
+  <div id="settingsBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="settingsDrawer" class="bp-drawer-right hidden" aria-label="Draw Configuration">
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <span>Draw Configuration</span>
+      </div>
+      <button type="button" id="btnCloseSettings" class="bp-button bp-button-minimal bp-button-icon-only" aria-label="Close Settings">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label" for="inputChartsCount">Charts to draw</label>
+          <span class="version-badge">1 – 9</span>
+        </div>
+        <div class="bp-numeric-group">
+          <button type="button" id="btnDecCount" class="bp-button bp-button-icon-only" aria-label="Decrease count">−</button>
+          <input type="number" id="inputChartsCount" class="bp-input" value="5" min="1" max="9">
+          <button type="button" id="btnIncCount" class="bp-button bp-button-icon-only" aria-label="Increase count">+</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <span class="form-label">Difficulties</span>
+        <div class="diff-toggle-group">
+          <button type="button" class="diff-toggle-btn" data-diff="single" data-active="true">
+            <span class="diff-dot" data-diff="single"></span>
+            <span>Single (S)</span>
+          </button>
+          <button type="button" class="diff-toggle-btn" data-diff="double" data-active="false">
+            <span class="diff-dot" data-diff="double"></span>
+            <span>Double (D)</span>
+          </button>
+          <button type="button" class="diff-toggle-btn" data-diff="coop" data-active="false">
+            <span class="diff-dot" data-diff="coop"></span>
+            <span>Co-op</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-label-row">
+          <span class="form-label">Difficulty Level Range</span>
+          <span id="drawerRangeLabel" class="version-badge">Lv. 18 – 21</span>
+        </div>
+        <div class="range-row">
+          <input type="number" id="inputMinLevel" class="bp-input bp-input-full" value="18" min="1" max="28" aria-label="Minimum Level">
+          <span>to</span>
+          <input type="number" id="inputMaxLevel" class="bp-input bp-input-full" value="21" min="1" max="28" aria-label="Maximum Level">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="selectFolderFilter">Style / Folder Filter</label>
+        <select id="selectFolderFilter" class="bp-select bp-input-full">
+          <option value="All" selected>All Folders</option>
+          <option value="Original">Original</option>
+          <option value="K-Pop">K-Pop</option>
+          <option value="World Music">World Music</option>
+          <option value="Full Song / Remix">Full Song / Remix</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <span class="form-label">Options</span>
+        <label class="bp-switch">
+          <input type="checkbox" id="chkAllowDuplicates">
+          <span class="bp-switch-indicator"></span>
+          <span>Allow duplicate songs</span>
+        </label>
+
+        <label class="bp-switch">
+          <input type="checkbox" id="chkShowNativeTitles">
+          <span class="bp-switch-indicator"></span>
+          <span>Show Japanese / Korean titles</span>
+        </label>
+
+        <label class="bp-switch">
+          <input type="checkbox" id="chkUseWeights" checked>
+          <span class="bp-switch-indicator"></span>
+          <span>Force distribution / Use weights</span>
+        </label>
+      </div>
+
+      <div id="weightsSection" class="weights-box">
+        <div class="form-label-row">
+          <span class="form-label">Level Probability Weights</span>
+          <button type="button" id="btnEqualizeWeights" class="bp-button bp-button-small bp-button-minimal">Equalize</button>
+        </div>
+        <div id="weightsSlidersList" class="form-group"></div>
+      </div>
+
+      <div id="drawerPoolCallout" class="callout-box" data-intent="primary">
+        Matching pool: <strong>28 charts</strong> across 16 songs.
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <button type="button" id="btnDrawerDraw" class="bp-button bp-button-large bp-intent-primary bp-input-full">
+        <span>Draw!</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- =======================================================================
+       5. POCKET PICK MODAL
+       ======================================================================= -->
+  <div id="pocketPickModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pocketModalTitle">
+    <div class="bp-dialog">
+      <div class="dialog-header">
+        <h2 id="pocketModalTitle" class="dialog-title">Pocket Pick – Select Chart</h2>
+        <button type="button" id="btnClosePocketModal" class="bp-button bp-button-minimal bp-button-icon-only">✕</button>
+      </div>
+      <div class="dialog-body">
+        <p id="pocketModalDesc" class="section-subtext">
+          Choose any chart from Pump It Up Phoenix 2 to replace the drawn card for Player 1.
+        </p>
+        <input type="text" id="pocketSearchInput" class="bp-input bp-input-full" placeholder="Filter by song title, artist, folder, or level (e.g. Dignity, 20)...">
+        <div id="pocketResultsList" class="pocket-results"></div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" id="btnCancelPocketModal" class="bp-button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       6. SYNC / ROOM MODAL
+       ======================================================================= -->
+  <div id="syncModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="bp-dialog">
+      <div class="dialog-header">
+        <h2 id="syncModalTitle" class="dialog-title">Sync / Live Tournament Room</h2>
+        <button type="button" id="btnCloseSyncModal" class="bp-button bp-button-minimal bp-button-icon-only">✕</button>
+      </div>
+      <div class="dialog-body">
+        <p class="section-subtext">
+          Current draw filters and active sets are serialized into the URL hash (`#game-pump-phoenix_2`). Share this URL to mirror the exact state on stream overlays or another device.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="syncUrlInput">Shareable State URL</label>
+          <input type="text" id="syncUrlInput" class="bp-input bp-input-full mono" readonly>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" id="btnCopySyncUrl" class="bp-button bp-intent-primary">Copy Room URL</button>
+        <button type="button" id="btnDoneSyncModal" class="bp-button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       7. ABOUT / HELP MODAL
+       ======================================================================= -->
+  <div id="helpModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="bp-dialog">
+      <div class="dialog-header">
+        <h2 id="helpModalTitle" class="dialog-title">About DDR Tools – Pump It Up Phoenix 2</h2>
+        <button type="button" id="btnCloseHelpModal" class="bp-button bp-button-minimal bp-button-icon-only">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="callout-box">
+          <strong>Tournament Card Draw Rules:</strong><br>
+          Use the active player switcher (<strong>P1 / P2</strong>) in each drawn set header to assign <strong>Protect</strong> (locks chart), <strong>Veto</strong> (eliminates chart), <strong>Pocket Pick</strong> (substitutes chart from database), or <strong>Win</strong> (marks match point).
+        </div>
+        <div class="callout-box">
+          <strong>Keyboard Shortcuts:</strong><br>
+          Press <span class="version-badge mono">D</span> to draw a new set, <span class="version-badge mono">S</span> to open settings, and <span class="version-badge mono">Esc</span> to close active dialogs.
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" id="btnDoneHelpModal" class="bp-button bp-intent-primary">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       7B. CONFIRMATION DIALOG (Wireframe 3 – Error Prevention)
+       ======================================================================= -->
+  <div id="confirmActionModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="bp-dialog">
+      <div class="dialog-header">
+        <h2 id="confirmModalTitle" class="dialog-title">Overwrite active draft?</h2>
+        <button type="button" id="btnCloseConfirmModal" class="bp-button bp-button-minimal bp-button-icon-only">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div id="confirmModalMessage" class="callout-box" data-intent="danger">
+          This set already contains player picks (Protect / Veto / Pocket). Continuing will discard those selections.
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" id="btnCancelConfirmModal" class="bp-button">Cancel</button>
+        <button type="button" id="btnAcceptConfirmModal" class="bp-button intent-danger-btn">Yes, continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="bp-toast hidden" role="status"></div>
+
+  <!-- =======================================================================
+       9. VANILLA JAVASCRIPT APPLICATION LOGIC (Zero Inline Styles)
+       ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const PIU_PHOENIX_SONGS = [
+        {
+          id: 'dignity',
+          title: 'Dignity',
+          nativeTitle: '디그니티',
+          artist: 'Crash',
+          folder: 'K-Pop',
+          bpm: 195,
+          ytId: 'AxsBTyLyLes',
+          charts: [
+            { diff: 'single', label: 'S15', level: 15 },
+            { diff: 'single', label: 'S19', level: 19 },
+            { diff: 'single', label: 'S21', level: 21 },
+            { diff: 'double', label: 'D20', level: 20 },
+            { diff: 'double', label: 'D22', level: 22 }
+          ]
+        },
+        {
+          id: 'gargoyle',
+          title: 'Gargoyle',
+          nativeTitle: '가고일',
+          artist: 'Sanxion7',
+          folder: 'World Music',
+          bpm: 150,
+          ytId: 'EwWl-KU00jU',
+          charts: [
+            { diff: 'single', label: 'S18', level: 18 },
+            { diff: 'single', label: 'S20', level: 20 },
+            { diff: 'double', label: 'D20', level: 20 },
+            { diff: 'double', label: 'D23', level: 23 }
+          ]
+        },
+        {
+          id: 'beethoven-virus',
+          title: 'Beethoven Virus',
+          nativeTitle: '베토벤 바이러스',
+          artist: 'BanYa',
+          folder: 'Original',
+          bpm: 162,
+          ytId: 'TNR-0vKoUCc',
+          charts: [
+            { diff: 'single', label: 'S16', level: 16 },
+            { diff: 'single', label: 'S18', level: 18 },
+            { diff: 'single', label: 'S21', level: 21 },
+            { diff: 'double', label: 'D18', level: 18 },
+            { diff: 'double', label: 'D21', level: 21 }
+          ]
+        },
+        {
+          id: 'chimera',
+          title: 'Chimera',
+          nativeTitle: '키메라',
+          artist: 'YAHPP',
+          folder: 'Original',
+          bpm: 210,
+          ytId: 'qDLnzmOpHZ4',
+          charts: [
+            { diff: 'single', label: 'S19', level: 19 },
+            { diff: 'single', label: 'S21', level: 21 },
+            { diff: 'single', label: 'S23', level: 23 },
+            { diff: 'double', label: 'D21', level: 21 }
+          ]
+        },
+        {
+          id: 'vacuum',
+          title: 'Vacuum',
+          nativeTitle: '배큠',
+          artist: 'Doin',
+          folder: 'Original',
+          bpm: 200,
+          ytId: 'Fj1iZ_euXwQ',
+          charts: [
+            { diff: 'single', label: 'S19', level: 19 },
+            { diff: 'single', label: 'S20', level: 20 },
+            { diff: 'single', label: 'S23', level: 23 },
+            { diff: 'double', label: 'D21', level: 21 }
+          ]
+        },
+        {
+          id: 'moonlight',
+          title: 'Moonlight',
+          nativeTitle: '월광',
+          artist: 'BanYa',
+          folder: 'Original',
+          bpm: 180,
+          ytId: 'DN0e1K7WSLg',
+          charts: [
+            { diff: 'single', label: 'S18', level: 18 },
+            { diff: 'single', label: 'S19', level: 19 },
+            { diff: 'double', label: 'D20', level: 20 },
+            { diff: 'coop', label: 'CO-OP x2', level: 19 }
+          ]
+        },
+        {
+          id: 'canon-d',
+          title: 'Canon-D',
+          nativeTitle: '캐논-D',
+          artist: 'BanYa',
+          folder: 'Original',
+          bpm: 160,
+          ytId: 'CqlPrldlNzE',
+          charts: [
+            { diff: 'single', label: 'S17', level: 17 },
+            { diff: 'single', label: 'S20', level: 20 },
+            { diff: 'single', label: 'S21', level: 21 },
+            { diff: 'double', label: 'D21', level: 21 }
+          ]
+        },
+        {
+          id: 'final-audition-ep-2x',
+          title: 'Final Audition Ep. 2-X',
+          nativeTitle: '파이널 오디션 에피소드 2-X',
+          artist: 'YAHPP',
+          folder: 'Original',
+          bpm: 170,
+          ytId: 'XgLwsqFoCoM',
+          charts: [
+            { diff: 'single', label: 'S17', level: 17 },
+            { diff: 'single', label: 'S21', level: 21 },
+            { diff: 'double', label: 'D21', level: 21 }
+          ]
+        },
+        {
+          id: 'winter',
+          title: 'Winter',
+          nativeTitle: '윈터',
+          artist: 'BanYa',
+          folder: 'Original',
+          bpm: 168,
+          ytId: 'BiJdvTLrBFc',
+          charts: [
+            { diff: 'single', label: 'S12', level: 12 },
+            { diff: 'single', label: 'S16', level: 16 },
+            { diff: 'single', label: 'S20', level: 20 },
+            { diff: 'double', label: 'D17', level: 17 }
+          ]
+        },
+        {
+          id: 'turkey-march',
+          title: 'Turkey March',
+          nativeTitle: '터키 행진곡',
+          artist: 'BanYa',
+          folder: 'Original',
+          bpm: 150,
+          ytId: 'wD_uldGrttU',
+          charts: [
+            { diff: 'single', label: 'S12', level: 12 },
+            { diff: 'single', label: 'S17', level: 17 },
+            { diff: 'single', label: 'S19', level: 19 },
+            { diff: 'double', label: 'D18', level: 18 }
+          ]
+        },
+        {
+          id: 'avalanche',
+          title: 'Avalanche',
+          nativeTitle: '아발란체',
+          artist: 'MEMME',
+          folder: 'Original',
+          bpm: 175,
+          ytId: 'Z9o8Vn4Q5SY',
+          charts: [
+            { diff: 'single', label: 'S19', level: 19 },
+            { diff: 'single', label: 'S20', level: 20 },
+            { diff: 'double', label: 'D20', level: 20 },
+            { diff: 'double', label: 'D22', level: 22 }
+          ]
+        },
+        {
+          id: 'sarabande',
+          title: 'Sarabande',
+          nativeTitle: '사라반드',
+          artist: 'MAX',
+          folder: 'Original',
+          bpm: 157,
+          ytId: 'XkdBmYT6PBU',
+          charts: [
+            { diff: 'single', label: 'S16', level: 16 },
+            { diff: 'single', label: 'S19', level: 19 },
+            { diff: 'single', label: 'S20', level: 20 },
+            { diff: 'double', label: 'D18', level: 18 },
+            { diff: 'double', label: 'D21', level: 21 }
+          ]
+        },
+        {
+          id: 'wittgenstein',
+          title: 'Wittgenstein',
+          nativeTitle: '비트겐슈타인',
+          artist: 'Aragon',
+          folder: 'Original',
+          bpm: 168,
+          ytId: 'RSN03ZI4WLQ',
+          charts: [
+            { diff: 'single', label: 'S18', level: 18 },
+            { diff: 'single', label: 'S20', level: 20 },
+            { diff: 'double', label: 'D20', level: 20 }
+          ]
+        },
+        {
+          id: '1949',
+          title: '1949',
+          nativeTitle: '1949',
+          artist: 'SLAM',
+          folder: 'Original',
+          bpm: 220,
+          ytId: 'ReXcLxpyoWA',
+          charts: [
+            { diff: 'single', label: 'S21', level: 21 },
+            { diff: 'single', label: 'S23', level: 23 },
+            { diff: 'double', label: 'D21', level: 21 }
+          ]
+        },
+        {
+          id: 'paradoxx',
+          title: 'paradoxx',
+          nativeTitle: '패러독스',
+          artist: 'SLAM',
+          folder: 'Full Song / Remix',
+          bpm: 220,
+          ytId: 'rIkok8_38WY',
+          charts: [
+            { diff: 'single', label: 'S21', level: 21 },
+            { diff: 'double', label: 'D21', level: 21 },
+            { diff: 'coop', label: 'CO-OP x2', level: 20 }
+          ]
+        },
+        {
+          id: 'brown-sky',
+          title: 'Brown Sky',
+          nativeTitle: '브라운 스카이',
+          artist: 'Doin',
+          folder: 'Original',
+          bpm: 170,
+          ytId: 'nLAnHNLPWq0',
+          charts: [
+            { diff: 'single', label: 'S19', level: 19 },
+            { diff: 'single', label: 'S21', level: 21 },
+            { diff: 'double', label: 'D20', level: 20 }
+          ]
+        },
+        {
+          id: 'conflict',
+          title: 'Conflict',
+          nativeTitle: 'コンフリクト',
+          artist: 'Siromaru + Cranky',
+          folder: 'World Music',
+          bpm: 160,
+          ytId: 'moHDv2w9y3U',
+          charts: [
+            { diff: 'single', label: 'S17', level: 17 },
+            { diff: 'single', label: 'S19', level: 19 },
+            { diff: 'double', label: 'D19', level: 19 },
+            { diff: 'double', label: 'D21', level: 21 }
+          ]
+        },
+        {
+          id: 'energy-synergy-matrix',
+          title: 'Energy Synergy Matrix',
+          nativeTitle: '에너지 시너지 매트릭스',
+          artist: 'Tanchiky',
+          folder: 'World Music',
+          bpm: 160,
+          ytId: 'w_ktCPD1csU',
+          charts: [
+            { diff: 'single', label: 'S18', level: 18 },
+            { diff: 'single', label: 'S20', level: 20 },
+            { diff: 'double', label: 'D19', level: 19 },
+            { diff: 'coop', label: 'CO-OP x2', level: 18 }
+          ]
+        },
+        {
+          id: 'pupa',
+          title: 'PUPA',
+          nativeTitle: '퓨파',
+          artist: 'Morimori Atsushi',
+          folder: 'World Music',
+          bpm: 202,
+          ytId: 'AsI1cCVXIXE',
+          charts: [
+            { diff: 'single', label: 'S19', level: 19 },
+            { diff: 'single', label: 'S21', level: 21 },
+            { diff: 'double', label: 'D21', level: 21 }
+          ]
+        }
+      ];
+
+      const state = {
+        game: 'pump-phoenix_2',
+        chartsCount: 5,
+        difficulties: {
+          single: true,
+          double: false,
+          coop: false
+        },
+        minLevel: 18,
+        maxLevel: 21,
+        folderFilter: 'All',
+        allowDuplicates: false,
+        showNativeTitles: false,
+        useWeights: true,
+        showEligible: false,
+        weights: { 18: 50, 19: 50, 20: 50, 21: 50 },
+        drawnSets: [],
+        undoHistory: [],
+        pocketTarget: null,
+        pendingConfirmAction: null
+      };
+
+      const els = {
+        gameSelect: document.getElementById('gameSelect'),
+        chkShowEligible: document.getElementById('chkShowEligible'),
+        emptyStateView: document.getElementById('emptyStateView'),
+        eligibleChartsSection: document.getElementById('eligibleChartsSection'),
+        eligibleSummaryText: document.getElementById('eligibleSummaryText'),
+        eligibleChartsGrid: document.getElementById('eligibleChartsGrid'),
+        drawnSetsContainer: document.getElementById('drawnSetsContainer'),
+        leftDrawerBackdrop: document.getElementById('leftDrawerBackdrop'),
+        leftMenuDrawer: document.getElementById('leftMenuDrawer'),
+        settingsBackdrop: document.getElementById('settingsBackdrop'),
+        settingsDrawer: document.getElementById('settingsDrawer'),
+        btnDecCount: document.getElementById('btnDecCount'),
+        btnIncCount: document.getElementById('btnIncCount'),
+        inputChartsCount: document.getElementById('inputChartsCount'),
+        inputMinLevel: document.getElementById('inputMinLevel'),
+        inputMaxLevel: document.getElementById('inputMaxLevel'),
+        drawerRangeLabel: document.getElementById('drawerRangeLabel'),
+        selectFolderFilter: document.getElementById('selectFolderFilter'),
+        chkAllowDuplicates: document.getElementById('chkAllowDuplicates'),
+        chkShowNativeTitles: document.getElementById('chkShowNativeTitles'),
+        chkUseWeights: document.getElementById('chkUseWeights'),
+        weightsSection: document.getElementById('weightsSection'),
+        weightsSlidersList: document.getElementById('weightsSlidersList'),
+        drawerPoolCallout: document.getElementById('drawerPoolCallout'),
+        selectWfDiff: document.getElementById('selectWfDiff'),
+        inputWfMinLv: document.getElementById('inputWfMinLv'),
+        inputWfMaxLv: document.getElementById('inputWfMaxLv'),
+        inputWfCount: document.getElementById('inputWfCount'),
+        wfPoolBar: document.getElementById('wfPoolBar'),
+        wfPoolCountText: document.getElementById('wfPoolCountText'),
+        btnNavbarDraw: document.getElementById('btnNavbarDraw'),
+        btnDrawerDraw: document.getElementById('btnDrawerDraw'),
+        pocketPickModal: document.getElementById('pocketPickModal'),
+        pocketModalDesc: document.getElementById('pocketModalDesc'),
+        pocketSearchInput: document.getElementById('pocketSearchInput'),
+        pocketResultsList: document.getElementById('pocketResultsList'),
+        syncModal: document.getElementById('syncModal'),
+        syncUrlInput: document.getElementById('syncUrlInput'),
+        helpModal: document.getElementById('helpModal'),
+        confirmActionModal: document.getElementById('confirmActionModal'),
+        confirmModalTitle: document.getElementById('confirmModalTitle'),
+        confirmModalMessage: document.getElementById('confirmModalMessage'),
+        toastNotification: document.getElementById('toastNotification'),
+        themeBadgeLabel: document.getElementById('themeBadgeLabel')
+      };
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      const SONG_PALETTES = [
+        ['#991b1b', '#450a0a', '#f87171'],
+        ['#1e3a8a', '#0f172a', '#60a5fa'],
+        ['#065f46', '#022c22', '#34d399'],
+        ['#6b21a8', '#2e1065', '#c084fc'],
+        ['#9a3412', '#431407', '#fb923c'],
+        ['#831843', '#500724', '#f472b6'],
+        ['#115e59', '#042f2e', '#2dd4bf'],
+        ['#3730a3', '#1e1b4b', '#818cf8']
+      ];
+
+      function buildJacketSvg(song, titleText, compact) {
+        let hash = 0;
+        for (let i = 0; i < song.id.length; i++) {
+          hash = ((hash << 5) - hash) + song.id.charCodeAt(i);
+          hash |= 0;
+        }
+        const pal = SONG_PALETTES[Math.abs(hash) % SONG_PALETTES.length];
+        const gradId = `g-${song.id}-${Math.abs(hash)}`;
+        const safeTitle = escapeHtml(titleText);
+        const safeArtist = escapeHtml(song.artist);
+        const safeFolder = escapeHtml(song.folder.toUpperCase());
+        const ytThumbUrl = song.ytId ? `https://i.ytimg.com/vi/${song.ytId}/hqdefault.jpg` : '';
+
+        if (compact) {
+          const fallbackSm = `
+            <svg class="pocket-thumb hidden" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="${gradId}-sm" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="${pal[0]}"/>
+                  <stop offset="100%" stop-color="${pal[1]}"/>
+                </linearGradient>
+              </defs>
+              <rect width="80" height="80" fill="url(#${gradId}-sm)"/>
+              <text x="40" y="45" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" font-family="sans-serif">${escapeHtml(song.title.slice(0, 3).toUpperCase())}</text>
+            </svg>
+          `;
+          return ytThumbUrl
+            ? `<img class="pocket-thumb" src="${ytThumbUrl}" alt="${safeTitle}" data-fallback-img="true" loading="lazy">${fallbackSm}`
+            : fallbackSm.replace(' hidden', '');
+        }
+
+        const fallbackSvg = `
+          <svg class="jacket-art-svg ${ytThumbUrl ? 'hidden' : ''}" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${pal[0]}"/>
+                <stop offset="55%" stop-color="${pal[1]}"/>
+                <stop offset="100%" stop-color="#0d1117"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="320" fill="url(#${gradId})"/>
+            <g opacity="0.22" stroke="${pal[2]}" fill="none">
+              <circle cx="160" cy="145" r="108" stroke-width="2"/>
+              <circle cx="160" cy="145" r="82" stroke-width="4" stroke-dasharray="14 8"/>
+              <polygon points="160,26 278,145 160,264 42,145" stroke-width="2.5"/>
+            </g>
+            <rect x="0" y="210" width="320" height="110" fill="#090b0e" fill-opacity="0.72"/>
+            <text x="160" y="248" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family="sans-serif">${safeTitle}</text>
+            <text x="160" y="272" text-anchor="middle" fill="${pal[2]}" font-size="13" font-weight="600" font-family="sans-serif">${safeArtist}</text>
+            <text x="20" y="302" fill="#9ca3af" font-size="11" font-weight="700" font-family="monospace">${song.bpm} BPM</text>
+          </svg>
+        `;
+
+        return ytThumbUrl
+          ? `<img class="jacket-img" src="${ytThumbUrl}" alt="${safeTitle}" data-fallback-img="true" loading="lazy">${fallbackSvg}`
+          : fallbackSvg;
+      }
+
+      function getMatchingCharts() {
+        const results = [];
+        for (const song of PIU_PHOENIX_SONGS) {
+          if (state.folderFilter !== 'All' && song.folder !== state.folderFilter) {
+            continue;
+          }
+          for (const chart of song.charts) {
+            if (!state.difficulties[chart.diff]) continue;
+            if (chart.level < state.minLevel || chart.level > state.maxLevel) continue;
+            results.push({ song, chart });
+          }
+        }
+        return results;
+      }
+
+      function updateUrlHash() {
+        const hash = `#game-${state.game}`;
+        try {
+          window.history.replaceState(null, '', hash);
+        } catch (e) {}
+      }
+
+      function syncConfigurationUI() {
+        const pool = getMatchingCharts();
+        const uniqueSongs = new Set(pool.map(p => p.song.id)).size;
+        const isEmpty = pool.length === 0;
+
+        els.gameSelect.value = state.game;
+        els.inputChartsCount.value = state.chartsCount;
+        els.inputMinLevel.value = state.minLevel;
+        els.inputMaxLevel.value = state.maxLevel;
+        els.selectFolderFilter.value = state.folderFilter;
+        els.chkUseWeights.checked = state.useWeights;
+
+        document.querySelectorAll('.diff-toggle-btn').forEach(btn => {
+          const d = btn.dataset.diff;
+          btn.setAttribute('data-active', String(Boolean(state.difficulties[d])));
+        });
+
+        els.drawerRangeLabel.textContent = `Lv. ${state.minLevel} – ${state.maxLevel}`;
+
+        // Sync Wireframe 1 Home Panel
+        if (els.selectWfDiff) {
+          const activeDiff = state.difficulties.double ? 'double' : (state.difficulties.coop ? 'coop' : 'single');
+          els.selectWfDiff.value = activeDiff;
+          els.inputWfMinLv.value = state.minLevel;
+          els.inputWfMaxLv.value = state.maxLevel;
+          els.inputWfCount.value = state.chartsCount;
+          els.wfPoolBar.setAttribute('data-empty', String(isEmpty));
+          els.wfPoolCountText.textContent = isEmpty ? '0 charts (adjust range)' : `${pool.length} charts (${uniqueSongs} songs)`;
+        }
+
+        els.drawerPoolCallout.setAttribute('data-intent', isEmpty ? 'danger' : 'primary');
+        els.drawerPoolCallout.innerHTML = isEmpty
+          ? 'No charts match the selected difficulties and level range.'
+          : `Matching pool: <strong>${pool.length} charts</strong> across ${uniqueSongs} songs.`;
+
+        els.btnNavbarDraw.disabled = isEmpty;
+        els.btnDrawerDraw.disabled = isEmpty;
+
+        renderWeightSliders();
+        renderWorkspaceViews();
+        updateUrlHash();
+      }
+
+      function renderWeightSliders() {
+        if (!state.useWeights) {
+          els.weightsSection.classList.add('hidden');
+          return;
+        }
+        els.weightsSection.classList.remove('hidden');
+
+        let totalWeight = 0;
+        for (let lv = state.minLevel; lv <= state.maxLevel; lv++) {
+          if (state.weights[lv] === undefined) state.weights[lv] = 50;
+          totalWeight += state.weights[lv];
+        }
+
+        let html = '';
+        for (let lv = state.minLevel; lv <= state.maxLevel; lv++) {
+          const w = state.weights[lv];
+          const pct = totalWeight > 0 ? Math.round((w / totalWeight) * 100) : 0;
+          html += `
+            <div class="weight-row">
+              <div class="weight-row-top">
+                <span class="mono">Level ${lv}</span>
+                <span class="mono">${w} (${pct}%)</span>
+              </div>
+              <input type="range" class="weight-slider" data-weight-lv="${lv}" min="0" max="100" step="5" value="${w}">
+              <progress class="bp-progress" max="100" value="${pct}"></progress>
+            </div>
+          `;
+        }
+        els.weightsSlidersList.innerHTML = html;
+      }
+
+      function drawNewSet() {
+        const pool = getMatchingCharts();
+        if (pool.length === 0) return;
+
+        let candidates = [...pool];
+        const cards = [];
+
+        for (let i = 0; i < state.chartsCount; i++) {
+          if (candidates.length === 0) {
+            candidates = [...pool];
+          }
+
+          let chosenIndex = 0;
+          if (state.useWeights) {
+            const totalW = candidates.reduce((acc, item) => acc + Math.max(1, state.weights[item.chart.level] ?? 50), 0);
+            let r = Math.random() * totalW;
+            for (let j = 0; j < candidates.length; j++) {
+              r -= Math.max(1, state.weights[candidates[j].chart.level] ?? 50);
+              if (r <= 0) {
+                chosenIndex = j;
+                break;
+              }
+            }
+          } else {
+            chosenIndex = Math.floor(Math.random() * candidates.length);
+          }
+
+          const picked = candidates[chosenIndex];
+          cards.push({
+            song: picked.song,
+            chart: picked.chart,
+            state: 'neutral',
+            player: null
+          });
+
+          if (!state.allowDuplicates) {
+            candidates = candidates.filter(c => c.song.id !== picked.song.id);
+          }
+        }
+
+        const now = new Date();
+        const timeStr = now.toTimeString().slice(0, 8);
+        const gameTitle = els.gameSelect.options[els.gameSelect.selectedIndex].text;
+        const diffSummary = [
+          state.difficulties.single ? 'S' : '',
+          state.difficulties.double ? 'D' : '',
+          state.difficulties.coop ? 'CO-OP' : ''
+        ].filter(Boolean).join('/');
+
+        const setObj = {
+          id: 'set-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          timestamp: timeStr,
+          summary: `${gameTitle} · ${diffSummary} ${state.minLevel}–${state.maxLevel}`,
+          activePlayer: 1,
+          cards
+        };
+
+        saveUndoSnapshot();
+        state.drawnSets.unshift(setObj);
+        closeSettingsDrawer();
+        renderWorkspaceViews();
+      }
+
+      function saveUndoSnapshot() {
+        const snapshot = JSON.stringify(state.drawnSets);
+        state.undoHistory.push(snapshot);
+        if (state.undoHistory.length > 20) {
+          state.undoHistory.shift();
+        }
+      }
+
+      function undoLastDraftAction() {
+        if (state.undoHistory.length === 0) return;
+        const prevSnapshot = state.undoHistory.pop();
+        state.drawnSets = JSON.parse(prevSnapshot);
+        renderWorkspaceViews();
+        showToast('Last action undone.');
+      }
+
+      function renderWorkspaceViews() {
+        const hasSets = state.drawnSets.length > 0;
+        const showEligible = state.showEligible;
+
+        if (!hasSets && !showEligible) {
+          els.emptyStateView.classList.remove('hidden');
+        } else {
+          els.emptyStateView.classList.add('hidden');
+        }
+
+        if (showEligible) {
+          els.eligibleChartsSection.classList.remove('hidden');
+          renderEligiblePool();
+        } else {
+          els.eligibleChartsSection.classList.add('hidden');
+        }
+
+        if (hasSets) {
+          els.drawnSetsContainer.classList.remove('hidden');
+          renderAllSets();
+        } else {
+          els.drawnSetsContainer.classList.add('hidden');
+          els.drawnSetsContainer.innerHTML = '';
+        }
+      }
+
+      function renderEligiblePool() {
+        const pool = getMatchingCharts();
+        els.eligibleSummaryText.textContent = `${pool.length} matching charts in pool (Lv. ${state.minLevel}–${state.maxLevel})`;
+
+        els.eligibleChartsGrid.innerHTML = pool.map(item => {
+          const displayTitle = state.showNativeTitles && item.song.nativeTitle
+            ? item.song.nativeTitle
+            : item.song.title;
+          const levelPrefix = item.chart.diff === 'coop' ? 'CO-OP' : (item.chart.diff === 'single' ? 'SINGLE' : 'DOUBLE');
+          const levelNum = item.chart.diff === 'coop' ? 'x2' : item.chart.level;
+
+          return `
+            <div class="song-card" data-state="neutral">
+              <div class="jacket-wrapper">
+                ${buildJacketSvg(item.song, displayTitle, false)}
+                <div class="piu-level-badge" data-diff="${item.chart.diff}">
+                  <span class="piu-level-prefix">${levelPrefix}</span>
+                  <span class="piu-level-num">${levelNum}</span>
+                </div>
+              </div>
+              <div class="song-card-body">
+                <div>
+                  <div class="song-title" title="${escapeHtml(displayTitle)}">${escapeHtml(displayTitle)}</div>
+                  <div class="song-subtitle" title="${escapeHtml(item.song.artist)}">${escapeHtml(item.song.artist)}</div>
+                </div>
+                <div class="song-meta-row">
+                  <span class="folder-tag">${escapeHtml(item.song.folder)}</span>
+                  <span class="mono">${item.song.bpm} BPM</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAllSets() {
+        els.drawnSetsContainer.innerHTML = state.drawnSets.map((set, setIdx) => {
+          const activeCount = set.cards.filter(c => c.state !== 'veto').length;
+          const cardsHtml = set.cards.map((card, cardIdx) => renderSongCardHtml(set, card, cardIdx)).join('');
+
+          return `
+            <article class="drawn-set-card" data-set-id="${set.id}">
+              <div class="drawn-set-header">
+                <div class="drawn-set-meta">
+                  <span class="drawn-set-title">Set #${state.drawnSets.length - setIdx}</span>
+                  <span>·</span>
+                  <span>${escapeHtml(set.summary)}</span>
+                  <span>·</span>
+                  <span class="mono">${set.timestamp}</span>
+                  <span>·</span>
+                  <span>${activeCount}/${set.cards.length} active</span>
+                </div>
+
+                <div class="drawn-set-actions">
+                  <div class="player-switcher" role="group" aria-label="Active Player">
+                    <button type="button" class="player-pill-btn" data-action="set-player" data-set-id="${set.id}" data-player="1" data-active="${set.activePlayer === 1}">P1</button>
+                    <button type="button" class="player-pill-btn" data-action="set-player" data-set-id="${set.id}" data-player="2" data-active="${set.activePlayer === 2}">P2</button>
+                  </div>
+
+                  <button type="button" class="bp-button bp-button-small" data-action="undo-draft" ${state.undoHistory.length === 0 ? 'disabled' : ''} title="Undo last draft action">
+                    ↩ Undo (${state.undoHistory.length})
+                  </button>
+
+                  <button type="button" class="bp-button bp-button-small" data-action="redraw-set" data-set-id="${set.id}">
+                    Redraw set
+                  </button>
+                  <button type="button" class="bp-button bp-button-small bp-button-minimal" data-action="delete-set" data-set-id="${set.id}" title="Delete set" aria-label="Delete set">
+                    ✕
+                  </button>
+                </div>
+              </div>
+
+              <div class="cards-grid">
+                ${cardsHtml}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderSongCardHtml(set, card, cardIdx) {
+        const displayTitle = state.showNativeTitles && card.song.nativeTitle
+          ? card.song.nativeTitle
+          : card.song.title;
+
+        const levelPrefix = card.chart.diff === 'coop' ? 'CO-OP' : (card.chart.diff === 'single' ? 'SINGLE' : 'DOUBLE');
+        const levelNum = card.chart.diff === 'coop' ? 'x2' : card.chart.level;
+
+        let stateBannerHtml = '';
+        if (card.state !== 'neutral') {
+          const labels = {
+            protect: 'PROTECTED',
+            veto: 'VETOED',
+            pocket: 'POCKET PICK',
+            winner: 'WIN'
+          };
+          const bannerText = card.state === 'winner'
+            ? `P${card.player} WIN`
+            : `${labels[card.state]} · P${card.player}`;
+          stateBannerHtml = `<div class="card-state-banner" data-state="${card.state}"><span>${bannerText}</span></div>`;
+        }
+
+        return `
+          <div class="song-card" data-state="${card.state}">
+            <div class="jacket-wrapper">
+              ${buildJacketSvg(card.song, displayTitle, false)}
+
+              ${stateBannerHtml}
+
+              <div class="piu-level-badge" data-diff="${card.chart.diff}">
+                <span class="piu-level-prefix">${levelPrefix}</span>
+                <span class="piu-level-num">${levelNum}</span>
+              </div>
+            </div>
+
+            <div class="song-card-body">
+              <div>
+                <div class="song-title" title="${escapeHtml(displayTitle)}">${escapeHtml(displayTitle)}</div>
+                <div class="song-subtitle" title="${escapeHtml(card.song.artist)}">${escapeHtml(card.song.artist)}</div>
+              </div>
+              <div class="song-meta-row">
+                <span class="folder-tag">${escapeHtml(card.song.folder)}</span>
+                <span class="mono">${card.song.bpm} BPM</span>
+              </div>
+            </div>
+
+            <div class="song-card-actions">
+              <button type="button" class="card-action-btn" data-card-action="protect" data-active="${card.state === 'protect'}" data-set-id="${set.id}" data-card-idx="${cardIdx}" title="Protect chart">
+                <svg class="action-icon" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M8 1l6 2.5v4.3c0 3.7-2.6 7.1-6 8.2-3.4-1.1-6-4.5-6-8.2V3.5L8 1z"/>
+                </svg>
+                <span>Protect</span>
+              </button>
+
+              <button type="button" class="card-action-btn" data-card-action="veto" data-active="${card.state === 'veto'}" data-set-id="${set.id}" data-card-idx="${cardIdx}" title="Veto chart">
+                <svg class="action-icon" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.75.75 0 1 1 1.06 1.06L9.06 8l3.22 3.22a.75.75 0 1 1-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 0 1-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06z"/>
+                </svg>
+                <span>Veto</span>
+              </button>
+
+              <button type="button" class="card-action-btn" data-card-action="pocket" data-active="${card.state === 'pocket'}" data-set-id="${set.id}" data-card-idx="${cardIdx}" title="Pocket Pick replacement">
+                <svg class="action-icon" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/>
+                  <path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"/>
+                </svg>
+                <span>Pocket</span>
+              </button>
+
+              <button type="button" class="card-action-btn" data-card-action="winner" data-active="${card.state === 'winner'}" data-set-id="${set.id}" data-card-idx="${cardIdx}" title="Mark Winner">
+                <svg class="action-icon" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M2.5.5A.5.5 0 0 1 3 0h10a.5.5 0 0 1 .5.5c0 .538-.012 1.05-.034 1.536a3 3 0 1 1-1.133 5.89c-.79 1.865-1.878 2.777-2.833 3.011v2.173l1.425.356c.194.048.377.135.537.255L13.3 15.1a.5.5 0 0 1-.3.9H3a.5.5 0 0 1-.3-.9l1.838-1.379c.16-.12.343-.207.537-.255L6.5 13.11v-2.173c-.955-.234-2.043-1.146-2.833-3.012a3 3 0 1 1-1.132-5.89A33.076 33.076 0 0 1 2.5.5z"/>
+                </svg>
+                <span>Win</span>
+              </button>
+
+              <button type="button" class="card-action-btn" data-card-action="reset" data-active="false" data-set-id="${set.id}" data-card-idx="${cardIdx}" title="Reset card state">
+                <svg class="action-icon" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
+                  <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
+                </svg>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      document.addEventListener('error', function (event) {
+        const target = event.target;
+        if (target && target.tagName === 'IMG' && target.dataset.fallbackImg === 'true') {
+          target.classList.add('hidden');
+          const fallbackEl = target.nextElementSibling;
+          if (fallbackEl) {
+            fallbackEl.classList.remove('hidden');
+          }
+        }
+      }, true);
+
+      function openLeftMenu() {
+        els.leftDrawerBackdrop.classList.remove('hidden');
+        els.leftMenuDrawer.classList.remove('hidden');
+      }
+
+      function closeLeftMenu() {
+        els.leftDrawerBackdrop.classList.add('hidden');
+        els.leftMenuDrawer.classList.add('hidden');
+      }
+
+      function openSettingsDrawer() {
+        els.settingsBackdrop.classList.remove('hidden');
+        els.settingsDrawer.classList.remove('hidden');
+      }
+
+      function closeSettingsDrawer() {
+        els.settingsBackdrop.classList.add('hidden');
+        els.settingsDrawer.classList.add('hidden');
+      }
+
+      function openPocketModal(setId, cardIdx) {
+        const setObj = state.drawnSets.find(s => s.id === setId);
+        if (!setObj) return;
+        state.pocketTarget = { setId, cardIdx };
+        els.pocketModalDesc.innerHTML = `Choose any chart from Pump It Up Phoenix 2 to replace the drawn card for <strong>Player ${setObj.activePlayer}</strong>.`;
+        els.pocketSearchInput.value = '';
+        renderPocketResults();
+        els.pocketPickModal.classList.remove('hidden');
+        els.pocketSearchInput.focus();
+      }
+
+      function closePocketModal() {
+        els.pocketPickModal.classList.add('hidden');
+        state.pocketTarget = null;
+      }
+
+      function renderPocketResults() {
+        const q = els.pocketSearchInput.value.trim().toLowerCase();
+        const matches = PIU_PHOENIX_SONGS.filter(song => {
+          if (!q) return true;
+          const inTitle = song.title.toLowerCase().includes(q) || song.nativeTitle.toLowerCase().includes(q);
+          const inArtist = song.artist.toLowerCase().includes(q);
+          const inFolder = song.folder.toLowerCase().includes(q);
+          const inChart = song.charts.some(c => c.label.toLowerCase().includes(q) || String(c.level) === q);
+          return inTitle || inArtist || inFolder || inChart;
+        });
+
+        if (matches.length === 0) {
+          els.pocketResultsList.innerHTML = '<div class="pocket-item">No matching songs or charts found.</div>';
+          return;
+        }
+
+        els.pocketResultsList.innerHTML = matches.map(song => {
+          const title = state.showNativeTitles && song.nativeTitle ? song.nativeTitle : song.title;
+          const chartButtons = song.charts.map(c => `
+            <button
+              type="button"
+              class="chart-pick-btn"
+              data-diff="${c.diff}"
+              data-pick-song="${song.id}"
+              data-pick-label="${c.label}"
+            >${c.label}</button>
+          `).join('');
+
+          return `
+            <div class="pocket-item">
+              <div class="pocket-item-left">
+                ${buildJacketSvg(song, title, true)}
+                <div>
+                  <div class="song-title">${escapeHtml(title)}</div>
+                  <div class="song-subtitle">${escapeHtml(song.artist)} · ${escapeHtml(song.folder)}</div>
+                </div>
+              </div>
+              <div class="pocket-chart-pills">
+                ${chartButtons}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openSyncModal() {
+        updateUrlHash();
+        els.syncUrlInput.value = window.location.href;
+        els.syncModal.classList.remove('hidden');
+      }
+
+      function requestConfirmation(title, message, onConfirm) {
+        els.confirmModalTitle.textContent = title;
+        els.confirmModalMessage.textContent = message;
+        state.pendingConfirmAction = onConfirm;
+        els.confirmActionModal.classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        els.confirmActionModal.classList.add('hidden');
+        state.pendingConfirmAction = null;
+      }
+
+      function showToast(message) {
+        els.toastNotification.textContent = message;
+        els.toastNotification.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          els.toastNotification.classList.add('hidden');
+        }, 2600);
+      }
+
+      // Event Bindings
+      els.btnNavbarDraw.addEventListener('click', drawNewSet);
+      els.btnDrawerDraw.addEventListener('click', drawNewSet);
+
+      document.getElementById('btnOpenLeftMenu').addEventListener('click', openLeftMenu);
+      document.getElementById('btnCloseLeftMenu').addEventListener('click', closeLeftMenu);
+      els.leftDrawerBackdrop.addEventListener('click', closeLeftMenu);
+
+      document.getElementById('btnOpenSettings').addEventListener('click', openSettingsDrawer);
+      document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsDrawer);
+      els.settingsBackdrop.addEventListener('click', closeSettingsDrawer);
+
+      // Wireframe 1 Quick Home Controls
+      document.getElementById('btnWfPresetQuick').addEventListener('click', () => {
+        state.difficulties = { single: true, double: false, coop: false };
+        state.minLevel = 15;
+        state.maxLevel = 18;
+        state.chartsCount = 3;
+        syncConfigurationUI();
+        showToast('Preset applied: Quick Play (3 charts · S15–18)');
+      });
+
+      document.getElementById('btnWfPresetTourney').addEventListener('click', () => {
+        state.difficulties = { single: true, double: false, coop: false };
+        state.minLevel = 18;
+        state.maxLevel = 21;
+        state.chartsCount = 5;
+        syncConfigurationUI();
+        showToast('Preset applied: Tournament Draft (5 charts · S18–21)');
+      });
+
+      els.selectWfDiff.addEventListener('change', (e) => {
+        const val = e.target.value;
+        state.difficulties = {
+          single: val === 'single',
+          double: val === 'double',
+          coop: val === 'coop'
+        };
+        syncConfigurationUI();
+      });
+
+      els.inputWfMinLv.addEventListener('change', () => {
+        let minVal = Math.max(1, Math.min(28, parseInt(els.inputWfMinLv.value, 10) || 1));
+        if (minVal > state.maxLevel) state.maxLevel = minVal;
+        state.minLevel = minVal;
+        syncConfigurationUI();
+      });
+
+      els.inputWfMaxLv.addEventListener('change', () => {
+        let maxVal = Math.max(1, Math.min(28, parseInt(els.inputWfMaxLv.value, 10) || 28));
+        if (maxVal < state.minLevel) state.minLevel = maxVal;
+        state.maxLevel = maxVal;
+        syncConfigurationUI();
+      });
+
+      els.inputWfCount.addEventListener('change', () => {
+        const val = parseInt(els.inputWfCount.value, 10) || 5;
+        state.chartsCount = Math.max(1, Math.min(9, val));
+        syncConfigurationUI();
+      });
+
+      document.getElementById('btnWfAdvanced').addEventListener('click', openSettingsDrawer);
+
+      els.chkShowEligible.addEventListener('change', (e) => {
+        state.showEligible = e.target.checked;
+        renderWorkspaceViews();
+      });
+
+      document.getElementById('btnCloseEligibleView').addEventListener('click', () => {
+        state.showEligible = false;
+        els.chkShowEligible.checked = false;
+        renderWorkspaceViews();
+      });
+
+      document.getElementById('linkOpenSyncModal').addEventListener('click', (e) => {
+        e.preventDefault();
+        openSyncModal();
+      });
+
+      // Left Drawer Menu Actions
+      document.getElementById('menuItemResetHome').addEventListener('click', () => {
+        state.drawnSets = [];
+        state.undoHistory = [];
+        state.showEligible = false;
+        els.chkShowEligible.checked = false;
+        closeLeftMenu();
+        renderWorkspaceViews();
+      });
+
+      document.getElementById('menuItemDrawSettings').addEventListener('click', () => {
+        closeLeftMenu();
+        openSettingsDrawer();
+      });
+
+      document.getElementById('menuItemSyncRoom').addEventListener('click', () => {
+        closeLeftMenu();
+        openSyncModal();
+      });
+
+      document.getElementById('menuItemToggleTheme').addEventListener('click', () => {
+        const root = document.documentElement;
+        const nextTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', nextTheme);
+        els.themeBadgeLabel.textContent = nextTheme === 'dark' ? 'Dark' : 'Light';
+      });
+
+      document.getElementById('menuItemHelp').addEventListener('click', () => {
+        closeLeftMenu();
+        els.helpModal.classList.remove('hidden');
+      });
+
+      els.gameSelect.addEventListener('change', (e) => {
+        state.game = e.target.value;
+        syncConfigurationUI();
+      });
+
+      els.btnDecCount.addEventListener('click', () => {
+        state.chartsCount = Math.max(1, state.chartsCount - 1);
+        syncConfigurationUI();
+      });
+
+      els.btnIncCount.addEventListener('click', () => {
+        state.chartsCount = Math.min(9, state.chartsCount + 1);
+        syncConfigurationUI();
+      });
+
+      els.inputChartsCount.addEventListener('change', () => {
+        const val = parseInt(els.inputChartsCount.value, 10) || 5;
+        state.chartsCount = Math.max(1, Math.min(9, val));
+        syncConfigurationUI();
+      });
+
+      document.querySelectorAll('.diff-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const diff = btn.dataset.diff;
+          state.difficulties[diff] = !state.difficulties[diff];
+          syncConfigurationUI();
+        });
+      });
+
+      els.inputMinLevel.addEventListener('change', () => {
+        let minVal = Math.max(1, Math.min(28, parseInt(els.inputMinLevel.value, 10) || 1));
+        if (minVal > state.maxLevel) state.maxLevel = minVal;
+        state.minLevel = minVal;
+        syncConfigurationUI();
+      });
+
+      els.inputMaxLevel.addEventListener('change', () => {
+        let maxVal = Math.max(1, Math.min(28, parseInt(els.inputMaxLevel.value, 10) || 28));
+        if (maxVal < state.minLevel) state.minLevel = maxVal;
+        state.maxLevel = maxVal;
+        syncConfigurationUI();
+      });
+
+      els.selectFolderFilter.addEventListener('change', (e) => {
+        state.folderFilter = e.target.value;
+        syncConfigurationUI();
+      });
+
+      els.chkAllowDuplicates.addEventListener('change', (e) => {
+        state.allowDuplicates = e.target.checked;
+      });
+
+      els.chkShowNativeTitles.addEventListener('change', (e) => {
+        state.showNativeTitles = e.target.checked;
+        renderWorkspaceViews();
+      });
+
+      els.chkUseWeights.addEventListener('change', (e) => {
+        state.useWeights = e.target.checked;
+        syncConfigurationUI();
+      });
+
+      document.getElementById('btnEqualizeWeights').addEventListener('click', () => {
+        for (let lv = state.minLevel; lv <= state.maxLevel; lv++) {
+          state.weights[lv] = 50;
+        }
+        renderWeightSliders();
+      });
+
+      els.weightsSlidersList.addEventListener('input', (e) => {
+        const slider = e.target.closest('.weight-slider');
+        if (!slider) return;
+        const lv = parseInt(slider.dataset.weightLv, 10);
+        state.weights[lv] = parseInt(slider.value, 10);
+        renderWeightSliders();
+      });
+
+      els.drawnSetsContainer.addEventListener('click', (e) => {
+        const setBtn = e.target.closest('[data-action]');
+        if (setBtn) {
+          const action = setBtn.dataset.action;
+          if (action === 'undo-draft') {
+            undoLastDraftAction();
+            return;
+          }
+          const setId = setBtn.dataset.setId;
+          const setIdx = state.drawnSets.findIndex(s => s.id === setId);
+          if (setIdx === -1) return;
+
+          if (action === 'set-player') {
+            state.drawnSets[setIdx].activePlayer = parseInt(setBtn.dataset.player, 10);
+            renderAllSets();
+          } else if (action === 'delete-set') {
+            const hasPicks = state.drawnSets[setIdx].cards.some(c => c.state !== 'neutral');
+            const executeDelete = () => {
+              saveUndoSnapshot();
+              state.drawnSets.splice(setIdx, 1);
+              renderWorkspaceViews();
+              showToast('Drawn set removed.');
+            };
+            if (hasPicks) {
+              requestConfirmation(
+                'Delete active draft set?',
+                'This set already contains player picks (Protect / Veto / Pocket / Win). Deleting it will remove these selections.',
+                executeDelete
+              );
+            } else {
+              executeDelete();
+            }
+          } else if (action === 'redraw-set') {
+            const hasPicks = state.drawnSets[setIdx].cards.some(c => c.state !== 'neutral');
+            const executeRedraw = () => {
+              state.drawnSets.splice(setIdx, 1);
+              drawNewSet();
+              showToast('Set redrawn with current filters.');
+            };
+            if (hasPicks) {
+              requestConfirmation(
+                'Redraw active draft set?',
+                'This set already contains player picks (Protect / Veto / Pocket / Win). Redrawing will replace all cards in this set.',
+                executeRedraw
+              );
+            } else {
+              executeRedraw();
+            }
+          }
+          return;
+        }
+
+        const cardBtn = e.target.closest('[data-card-action]');
+        if (cardBtn) {
+          const action = cardBtn.dataset.cardAction;
+          const setId = cardBtn.dataset.setId;
+          const cardIdx = parseInt(cardBtn.dataset.cardIdx, 10);
+          const setObj = state.drawnSets.find(s => s.id === setId);
+          if (!setObj || !setObj.cards[cardIdx]) return;
+
+          if (action === 'pocket') {
+            openPocketModal(setId, cardIdx);
+            return;
+          }
+
+          saveUndoSnapshot();
+          const card = setObj.cards[cardIdx];
+          if (action === 'reset' || (card.state === action && card.player === setObj.activePlayer)) {
+            card.state = 'neutral';
+            card.player = null;
+          } else {
+            card.state = action;
+            card.player = setObj.activePlayer;
+          }
+          renderAllSets();
+        }
+      });
+
+      els.pocketSearchInput.addEventListener('input', renderPocketResults);
+      document.getElementById('btnClosePocketModal').addEventListener('click', closePocketModal);
+      document.getElementById('btnCancelPocketModal').addEventListener('click', closePocketModal);
+
+      els.pocketResultsList.addEventListener('click', (e) => {
+        const pickBtn = e.target.closest('[data-pick-song]');
+        if (!pickBtn || !state.pocketTarget) return;
+
+        const songId = pickBtn.dataset.pickSong;
+        const chartLabel = pickBtn.dataset.pickLabel;
+        const song = PIU_PHOENIX_SONGS.find(s => s.id === songId);
+        const chart = song ? song.charts.find(c => c.label === chartLabel) : null;
+        const setObj = state.drawnSets.find(s => s.id === state.pocketTarget.setId);
+
+        if (song && chart && setObj) {
+          saveUndoSnapshot();
+          setObj.cards[state.pocketTarget.cardIdx] = {
+            song,
+            chart,
+            state: 'pocket',
+            player: setObj.activePlayer
+          };
+          closePocketModal();
+          renderWorkspaceViews();
+          showToast(`Pocket Pick: ${song.title} (${chart.label}) for P${setObj.activePlayer}`);
+        }
+      });
+
+      document.getElementById('btnCloseSyncModal').addEventListener('click', () => els.syncModal.classList.add('hidden'));
+      document.getElementById('btnDoneSyncModal').addEventListener('click', () => els.syncModal.classList.add('hidden'));
+      document.getElementById('btnCopySyncUrl').addEventListener('click', () => {
+        els.syncUrlInput.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        showToast('Room URL copied to clipboard.');
+      });
+
+      document.getElementById('btnCloseHelpModal').addEventListener('click', () => els.helpModal.classList.add('hidden'));
+      document.getElementById('btnDoneHelpModal').addEventListener('click', () => els.helpModal.classList.add('hidden'));
+
+      document.getElementById('btnCloseConfirmModal').addEventListener('click', closeConfirmModal);
+      document.getElementById('btnCancelConfirmModal').addEventListener('click', closeConfirmModal);
+      document.getElementById('btnAcceptConfirmModal').addEventListener('click', () => {
+        const fn = state.pendingConfirmAction;
+        closeConfirmModal();
+        if (typeof fn === 'function') fn();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        if (e.key === 'Escape') {
+          closeLeftMenu();
+          closeSettingsDrawer();
+          closePocketModal();
+          closeConfirmModal();
+          els.syncModal.classList.add('hidden');
+          els.helpModal.classList.add('hidden');
+        } else if (e.key.toLowerCase() === 'd') {
+          drawNewSet();
+        } else if (e.key.toLowerCase() === 's') {
+          openSettingsDrawer();
+        }
+      });
+
+      syncConfigurationUI();
+    })();
+  </script>
+</body>
+</html>
