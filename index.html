@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="DDR Tools – Tournament Card Draw & Randomizer for Pump It Up Phoenix 2">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='12' y='8' width='40' height='48' rx='6' fill='%232d9cdb' stroke='%23141414' stroke-width='3'/%3E%3Cpath d='M32 20L43 31H36.5V44H27.5V31H21L32 20Z' fill='%23ffffff'/%3E%3C/svg%3E">
   <title>DDR Tools – Pump It Up Phoenix 2</title>
   <style>
     /* =========================================================================
        1. DESIGN SYSTEM & TOKENS (@blueprintjs/core Dark & Light Architecture)
        ========================================================================= */
     :root {
+      /* Typography Tokens */
       --font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", "blueprint-icons-16", sans-serif;
       --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
@@ -28,6 +27,7 @@
       --line-height-tight: 1.25;
       --line-height-base: 1.45;
 
+      /* Spacing Scale Tokens */
       --space-1: 4px;
       --space-2: 8px;
       --space-3: 12px;
@@ -36,11 +36,13 @@
       --space-6: 24px;
       --space-8: 32px;
 
+      /* Radii & Border Tokens */
       --radius-sm: 3px;
       --radius-md: 4px;
       --radius-pill: 9999px;
       --border-width: 1px;
 
+      /* Layout & Z-Index Tokens */
       --navbar-height: 46px;
       --drawer-width: 380px;
       --left-drawer-width: 300px;
@@ -52,6 +54,7 @@
       --z-modal: 60;
       --z-toast: 70;
 
+      /* Semantic Difficulty Colors (Pump It Up Phoenix 2) */
       --diff-single-bg: #db3737;
       --diff-single-border: #f55656;
       --diff-double-bg: #15b371;
@@ -60,6 +63,7 @@
       --diff-coop-border: #f2b824;
       --diff-text: #ffffff;
 
+      /* Tournament State Colors */
       --state-protect-bg: #15b371;
       --state-veto-bg: #db3737;
       --state-veto-subtle: rgba(219, 55, 55, 0.18);
@@ -67,6 +71,7 @@
       --state-winner-bg: #d99e0b;
     }
 
+    /* Blueprint.js Dark Theme Tokens */
     :root[data-theme="dark"] {
       --bg-canvas: #222222;
       --bg-navbar: #2f343c;
@@ -100,6 +105,7 @@
       --shadow-elevation-3: 0 0 0 1px rgba(17, 20, 24, 0.5), 0 8px 24px rgba(17, 20, 24, 0.65);
     }
 
+    /* Blueprint.js Light Theme Tokens */
     :root[data-theme="light"] {
       --bg-canvas: #f6f7f9;
       --bg-navbar: #ffffff;
@@ -455,7 +461,7 @@
     }
 
     /* =========================================================================
-       4. NON-IDEAL EMPTY STATE & WIREFRAME 1 PANEL
+       4. NON-IDEAL EMPTY STATE (Exact ddr.tools Initial Screen)
        ========================================================================= */
     .workspace {
       width: 100%;
@@ -530,6 +536,7 @@
       color: var(--text-primary);
     }
 
+    /* Simple Wireframe 1 Card inside Non-Ideal State */
     .wf1-panel {
       width: 100%;
       margin-top: var(--space-1);
@@ -846,6 +853,24 @@
     .card-state-banner[data-state="pocket"] { background-color: var(--state-pocket-bg); }
     .card-state-banner[data-state="winner"] { background-color: var(--state-winner-bg); color: #111418; }
 
+    .banner-player-chip {
+      padding: 1px 6px;
+      border-radius: 2px;
+      font-size: 10px;
+      font-weight: var(--font-weight-bold);
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .banner-player-chip[data-player="1"] {
+      background-color: var(--intent-primary);
+    }
+
+    .banner-player-chip[data-player="2"] {
+      background-color: var(--intent-warning);
+    }
+
     .song-card-body {
       padding: var(--space-3);
       background-color: var(--bg-surface);
@@ -1148,7 +1173,7 @@
     }
 
     /* =========================================================================
-       8. DIALOGS / MODALS
+       8. DIALOGS / MODALS & DESIGN SYSTEM SPECIMENS
        ========================================================================= */
     .modal-overlay {
       position: fixed;
@@ -1172,6 +1197,10 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+    }
+
+    .bp-dialog-wide {
+      max-width: 920px;
     }
 
     .dialog-header {
@@ -1355,10 +1384,11 @@
   </header>
 
   <!-- =======================================================================
-       2. MAIN WORKSPACE
+       2. MAIN WORKSPACE (Non-Ideal Empty State -> Eligible Charts -> Drawn Sets)
        ======================================================================= -->
   <main class="workspace">
 
+    <!-- Exact Blueprint Non-Ideal Empty State -->
     <section id="emptyStateView" class="non-ideal-wrapper">
       <div class="bp-non-ideal-state">
         <svg class="ddr-tools-logo-svg" viewBox="0 0 96 96" fill="none">
@@ -1378,6 +1408,7 @@
           Configure your quick filters below or click <strong>Draw!</strong> to generate a random chart set.
         </p>
 
+        <!-- Wireframe 1: Simple Visible Setup & Pool Status -->
         <div class="wf1-panel" aria-label="Quick Draw Setup">
           <div class="wf1-presets-row">
             <button type="button" id="btnWfPresetQuick" class="bp-button bp-button-small">
@@ -1433,6 +1464,7 @@
       </div>
     </section>
 
+    <!-- Eligible Charts Pool View -->
     <section id="eligibleChartsSection" class="section-container hidden">
       <div class="section-header-bar">
         <div>
@@ -1444,6 +1476,7 @@
       <div id="eligibleChartsGrid" class="eligible-grid"></div>
     </section>
 
+    <!-- Drawn Sets Container -->
     <section id="drawnSetsContainer" class="sets-stack hidden" aria-live="polite"></section>
 
   </main>
@@ -1696,10 +1729,11 @@
     </div>
   </div>
 
+  <!-- Toast Notification -->
   <div id="toastNotification" class="bp-toast hidden" role="status"></div>
 
   <!-- =======================================================================
-       8. VANILLA JAVASCRIPT APPLICATION LOGIC (Zero Inline Styles)
+       9. VANILLA JAVASCRIPT APPLICATION LOGIC (Zero Inline Styles)
        ======================================================================= -->
   <script>
     (function () {
@@ -2088,6 +2122,7 @@
         const gradId = `g-${song.id}-${Math.abs(hash)}`;
         const safeTitle = escapeHtml(titleText);
         const safeArtist = escapeHtml(song.artist);
+        const safeFolder = escapeHtml(song.folder.toUpperCase());
         const ytThumbUrl = song.ytId ? `https://i.ytimg.com/vi/${song.ytId}/hqdefault.jpg` : '';
 
         if (compact) {
@@ -2176,6 +2211,7 @@
 
         els.drawerRangeLabel.textContent = `Lv. ${state.minLevel} – ${state.maxLevel}`;
 
+        // Sync Wireframe 1 Home Panel
         if (els.selectWfDiff) {
           const activeDiff = state.difficulties.double ? 'double' : (state.difficulties.coop ? 'coop' : 'single');
           els.selectWfDiff.value = activeDiff;
@@ -2431,10 +2467,10 @@
             pocket: 'POCKET PICK',
             winner: 'WIN'
           };
-          const bannerText = card.state === 'winner'
-            ? `P${card.player} WIN`
-            : `${labels[card.state]} · P${card.player}`;
-          stateBannerHtml = `<div class="card-state-banner" data-state="${card.state}"><span>${bannerText}</span></div>`;
+          const chipHtml = card.player
+            ? `<span class="banner-player-chip" data-player="${card.player}">P${card.player}</span>`
+            : '';
+          stateBannerHtml = `<div class="card-state-banner" data-state="${card.state}"><span>${labels[card.state]}</span>${chipHtml}</div>`;
         }
 
         return `
@@ -2622,6 +2658,7 @@
         }, 2600);
       }
 
+      // Event Bindings
       els.btnNavbarDraw.addEventListener('click', drawNewSet);
       els.btnDrawerDraw.addEventListener('click', drawNewSet);
 
@@ -2633,6 +2670,7 @@
       document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsDrawer);
       els.settingsBackdrop.addEventListener('click', closeSettingsDrawer);
 
+      // Wireframe 1 Quick Home Controls
       document.getElementById('btnWfPresetQuick').addEventListener('click', () => {
         state.difficulties = { single: true, double: false, coop: false };
         state.minLevel = 15;
@@ -2699,6 +2737,7 @@
         openSyncModal();
       });
 
+      // Left Drawer Menu Actions
       document.getElementById('menuItemResetHome').addEventListener('click', () => {
         state.drawnSets = [];
         state.undoHistory = [];
@@ -2917,13 +2956,7 @@
       document.getElementById('btnDoneSyncModal').addEventListener('click', () => els.syncModal.classList.add('hidden'));
       document.getElementById('btnCopySyncUrl').addEventListener('click', () => {
         els.syncUrlInput.select();
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(els.syncUrlInput.value).catch(() => {
-            try { document.execCommand('copy'); } catch (err) {}
-          });
-        } else {
-          try { document.execCommand('copy'); } catch (err) {}
-        }
+        try { document.execCommand('copy'); } catch (err) {}
         showToast('Room URL copied to clipboard.');
       });
 
@@ -2954,23 +2987,7 @@
         }
       });
 
-      function initApp() {
-        const hash = window.location.hash || '';
-        if (hash.startsWith('#game-')) {
-          const gameFromHash = hash.replace('#game-', '');
-          const exists = Array.from(els.gameSelect.options).some(opt => opt.value === gameFromHash);
-          if (exists) {
-            state.game = gameFromHash;
-          }
-        }
-        syncConfigurationUI();
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initApp);
-      } else {
-        initApp();
-      }
+      syncConfigurationUI();
     })();
   </script>
 </body>
